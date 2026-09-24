@@ -1,18 +1,18 @@
-# metrics-observer
+# metrics-multi-observer
 
 A text-based UI for observing metrics exported by [`metrics-exporter-tcp`](../metrics-exporter-tcp).
 
 ## quick start
 
     # Install it:
-    cargo install metrics-observer
+    cargo install metrics-multi-observer
 
     # Connect to an application using the defaults of metrics-exporter-tcp
     # which is 127.0.0.1:5000:
-    metrics-observer
+    metrics-multi-observer
 
-    # Specify a custom address to connect to:
-    metrics-observer 192.168.1.1:5000
+    # Specify multiple custom addresses to connect to:
+    metrics-multi-observer 192.168.1.1:5000,192.168.1.1:5001
 
 ## understanding the output
 
@@ -43,7 +43,7 @@ Here's a simple example:
 
 ### unit support
 If a given metric has its [units](https://docs.rs/metrics/*/metrics/enum.Unit.html) defined, then
-`metrics-observer` will display them accordingly.  We use the [canonical label
+`metrics-multi-observer` will display them accordingly.  We use the [canonical label
 value](https://docs.rs/metrics/*/metrics/enum.Unit.html#method.as_canonical_label) for the given
 unit, which is based on the official abbreviation for a unit or the most commonplace label.  For
 example, a data rate-based unit such as _terabits per second_ will show as `Tbps` while a data-based

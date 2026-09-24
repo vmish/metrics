@@ -3,7 +3,7 @@ use std::time::Duration;
 use std::{error::Error, io};
 use std::{fmt, io::Stdout};
 
-use chrono::Local;
+use chrono::Utc;
 use metrics::Unit;
 use ratatui::{
     backend::CrosstermBackend,
@@ -38,47 +38,38 @@ fn main() -> Result<(), Box<dyn Error>> {
 }
 
 fn run(mut terminal: Terminal<CrosstermBackend<Stdout>>) -> Result<(), Box<dyn Error>> {
-    let address = std::env::args().nth(1).unwrap_or_else(|| "127.0.0.1:5000".to_owned());
-    let client = metrics_inner::Client::new(address);
+    // NB. Port 5000 on macOS occupied by the native AirPlay Receiver service,
+    // which is part of the macOS Control Center.
+    let addresses = std::env::args()
+        .nth(1)
+        .as_deref()
+        .unwrap_or_else(|| "127.0.0.1:5000")
+        .split(",")
+        .map(ToOwned::to_owned)
+        .collect::<Vec<_>>();
+    let clients = addresses.into_iter().map(metrics_inner::Client::new).collect::<Vec<_>>();
     let mut selector = Selector::new();
     loop {
         terminal.draw(|f| {
             let chunks = Layout::default()
                 .direction(Direction::Vertical)
                 .margin(1)
-                .constraints([Constraint::Length(4), Constraint::Percentage(90)].as_ref())
+                .constraints([Constraint::Length(3), Constraint::Percentage(90)].as_ref())
                 .split(f.area());
 
-            let current_dt = Local::now().format(" (%Y/%m/%d %I:%M:%S %p)").to_string();
-            let client_state = match client.state() {
-                ClientState::Disconnected(s) => {
-                    let mut spans = vec![
-                        Span::raw("state: "),
-                        Span::styled("disconnected", Style::default().fg(Color::Red)),
-                    ];
-
-                    if let Some(s) = s {
-                        spans.push(Span::raw(" "));
-                        spans.push(Span::raw(s));
-                    }
-
-                    Line::from(spans)
-                }
-                ClientState::Connected => Line::from(vec![
-                    Span::raw("state: "),
-                    Span::styled("connected", Style::default().fg(Color::Green)),
-                ]),
-            };
-
+            let current_dt = Utc::now().format(" (%Y/%m/%d %H:%M:%S UTC)").to_string();
             let header_block = Block::default()
                 .title(vec![
-                    Span::styled("metrics-observer", Style::default().add_modifier(Modifier::BOLD)),
+                    Span::styled(
+                        "metrics-multi-observer",
+                        Style::default().add_modifier(Modifier::BOLD),
+                    ),
                     Span::raw(current_dt),
                 ])
                 .borders(Borders::ALL);
 
             let text = vec![
-                client_state,
+                // client_state,
                 Line::from(vec![
                     Span::styled("controls: ", Style::default().add_modifier(Modifier::BOLD)),
                     Span::raw("up/down = scroll, q = quit"),
@@ -91,53 +82,90 @@ fn run(mut terminal: Terminal<CrosstermBackend<Stdout>>) -> Result<(), Box<dyn E
             // Knock 5 off the line width to account for 3-character highlight symbol + borders.
             let line_width = chunks[1].width.saturating_sub(6) as usize;
             let mut items = Vec::new();
-            let metrics = client.get_metrics();
-            for (key, value, unit, _desc) in metrics {
-                let inner_key = key.key();
-                let name = inner_key.name();
-                let labels = inner_key
-                    .labels()
-                    .map(|label| format!("{} = {}", label.key(), label.value()))
-                    .collect::<Vec<_>>();
-                let display_name = if labels.is_empty() {
-                    name.to_string()
-                } else {
-                    format!("{} [{}]", name, labels.join(", "))
+            for client in &clients {
+                let client_item = {
+                    let addr = Span::styled(client.addr(), Style::default().fg(Color::Yellow));
+
+                    let mut client_state = match client.state() {
+                        ClientState::Disconnected(s) => {
+                            let mut spans = vec![];
+
+                            if let Some(s) = s {
+                                spans.push(Span::raw(s));
+                                spans.push(Span::raw(" "));
+                            }
+                            spans.push(Span::styled(
+                                "disconnected",
+                                Style::default().fg(Color::Red),
+                            ));
+
+                            spans
+                        }
+                        ClientState::Connected => {
+                            vec![Span::styled("connected", Style::default().fg(Color::Green))]
+                        }
+                    };
+
+                    let addr_length = addr.width();
+                    let state_length = client_state.iter().fold(0, |acc, s| acc + s.width());
+                    let space = line_width.saturating_sub(addr_length).saturating_sub(state_length);
+
+                    let mut spans = vec![addr, Span::raw(" ".repeat(space))];
+                    spans.append(&mut client_state);
+
+                    Line::from(spans)
                 };
+                items.push(ListItem::new(client_item));
 
-                let display_value = match value {
-                    MetricData::Counter(value) => {
-                        format!("total: {}", u64_to_displayable(value, unit))
-                    }
-                    MetricData::Gauge(value) => {
-                        format!("current: {}", f64_to_displayable(value, unit))
-                    }
-                    MetricData::Histogram(value) => {
-                        let min = value.min();
-                        let max = value.max();
-                        let p50 = value.quantile(0.5).expect("sketch shouldn't exist if no values");
-                        let p99 =
-                            value.quantile(0.99).expect("sketch shouldn't exist if no values");
-                        let p999 =
-                            value.quantile(0.999).expect("sketch shouldn't exist if no values");
+                let metrics = client.get_metrics();
+                for (key, value, unit, _desc) in metrics {
+                    let inner_key = key.key();
+                    let name = inner_key.name();
+                    let labels = inner_key
+                        .labels()
+                        .map(|label| format!("{} = {}", label.key(), label.value()))
+                        .collect::<Vec<_>>();
+                    let display_name = if labels.is_empty() {
+                        name.to_string()
+                    } else {
+                        format!("{} [{}]", name, labels.join(", "))
+                    };
 
-                        format!(
-                            "min: {} p50: {} p99: {} p999: {} max: {}",
-                            f64_to_displayable(min, unit),
-                            f64_to_displayable(p50, unit),
-                            f64_to_displayable(p99, unit),
-                            f64_to_displayable(p999, unit),
-                            f64_to_displayable(max, unit),
-                        )
-                    }
-                };
+                    let display_value = match value {
+                        MetricData::Counter(value) => {
+                            format!("total: {}", u64_to_displayable(value, unit))
+                        }
+                        MetricData::Gauge(value) => {
+                            format!("current: {}", f64_to_displayable(value, unit))
+                        }
+                        MetricData::Histogram(value) => {
+                            let min = value.min();
+                            let max = value.max();
+                            let p50 =
+                                value.quantile(0.5).expect("sketch shouldn't exist if no values");
+                            let p95 =
+                                value.quantile(0.95).expect("sketch shouldn't exist if no values");
+                            let p99 =
+                                value.quantile(0.99).expect("sketch shouldn't exist if no values");
 
-                let name_length = display_name.chars().count();
-                let value_length = display_value.chars().count();
-                let space = line_width.saturating_sub(name_length).saturating_sub(value_length);
+                            format!(
+                                "min: {:>7}  p50: {:>7}  p95: {:>7}  p99: {:>7}  max: {:>7}",
+                                f64_to_displayable(min, unit),
+                                f64_to_displayable(p50, unit),
+                                f64_to_displayable(p95, unit),
+                                f64_to_displayable(p99, unit),
+                                f64_to_displayable(max, unit),
+                            )
+                        }
+                    };
 
-                let display = format!("{}{}{}", display_name, " ".repeat(space), display_value);
-                items.push(ListItem::new(display));
+                    let name_length = display_name.chars().count();
+                    let value_length = display_value.chars().count();
+                    let space = line_width.saturating_sub(name_length).saturating_sub(value_length);
+
+                    let display = format!("{}{}{}", display_name, " ".repeat(space), display_value);
+                    items.push(ListItem::new(display));
+                }
             }
             selector.set_length(items.len());
 
@@ -318,7 +346,7 @@ impl fmt::Debug for TruncatedDuration {
             let mut pos = 0;
 
             // We keep writing digits into the buffer while there are non-zero
-            // digits left and we haven't written enough digits yet.
+            // digits left, and we haven't written enough digits yet.
             while fractional_part > 0 && pos < precision {
                 // Write new digit into the buffer
                 buf[pos] = b'0' + (fractional_part / divisor) as u8;
@@ -367,11 +395,9 @@ impl fmt::Debug for TruncatedDuration {
             if pos == 0 {
                 write!(f, "{}", integer_part)
             } else {
-                // SAFETY: We are only writing ASCII digits into the buffer and it was
+                // SAFETY: We are only writing ASCII digits into the buffer, and it was
                 // initialized with '0's, so it contains valid UTF8.
                 let s = unsafe { std::str::from_utf8_unchecked(&buf[..pos]) };
-                let s = s.trim_end_matches('0');
-
                 write!(f, "{}.{}", integer_part, s)
             }
         }

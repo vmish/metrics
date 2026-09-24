@@ -38,6 +38,7 @@ pub enum MetricData {
 }
 
 pub struct Client {
+    addr: String,
     state: Arc<Mutex<ClientState>>,
     metrics: Arc<RwLock<BTreeMap<CompositeKey, MetricData>>>,
     metadata: Arc<RwLock<HashMap<MetadataKey, MetadataValue>>>,
@@ -49,6 +50,7 @@ impl Client {
         let metrics = Arc::new(RwLock::new(BTreeMap::new()));
         let metadata = Arc::new(RwLock::new(HashMap::new()));
         {
+            let addr = addr.clone();
             let state = state.clone();
             let metrics = metrics.clone();
             let metadata = metadata.clone();
@@ -58,7 +60,11 @@ impl Client {
             })
         };
 
-        Client { state, metrics, metadata }
+        Client { addr, state, metrics, metadata }
+    }
+
+    pub fn addr(&self) -> &str {
+        self.addr.as_ref()
     }
 
     pub fn state(&self) -> ClientState {
@@ -91,8 +97,8 @@ enum RunnerState {
 }
 
 struct Runner {
-    state: RunnerState,
     addr: String,
+    state: RunnerState,
     client_state: Arc<Mutex<ClientState>>,
     metrics: Arc<RwLock<BTreeMap<CompositeKey, MetricData>>>,
     metadata: Arc<RwLock<HashMap<MetadataKey, MetadataValue>>>,
