@@ -6,6 +6,7 @@ members = [
   "metrics-exporter-dogstatsd",
   "metrics-exporter-prometheus",
   "metrics-exporter-tcp",
+  "metrics-multi-observer",
   "metrics-observer",
   "metrics-tracing-context",
   "metrics-util",

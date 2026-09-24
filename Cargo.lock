@@ -1213,6 +1213,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "metrics-multi-observer"
+version = "0.1.0"
+dependencies = [
+ "bytes",
+ "chrono",
+ "crossbeam-channel",
+ "metrics",
+ "metrics-util",
+ "prost",
+ "prost-build",
+ "prost-types",
+ "ratatui",
+]
+
+[[package]]
 name = "metrics-observer"
 version = "0.5.1"
 dependencies = [
