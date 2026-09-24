@@ -5,7 +5,7 @@ pub struct Selector(usize, ListState);
 impl Selector {
     pub fn new() -> Selector {
         let mut state = ListState::default();
-        state.select(Some(0));
+        state.select(None);
         Selector(0, state)
     }
 
@@ -32,7 +32,7 @@ impl Selector {
         let i = match self.1.selected() {
             Some(i) => {
                 if i >= self.0 - 1 {
-                    0
+                    return self.1.select(None);
                 } else {
                     i + 1
                 }
@@ -46,12 +46,12 @@ impl Selector {
         let i = match self.1.selected() {
             Some(i) => {
                 if i == 0 {
-                    self.0 - 1
+                    return self.1.select(None);
                 } else {
                     i - 1
                 }
             }
-            None => 0,
+            None => self.0 - 1,
         };
         self.1.select(Some(i));
     }
