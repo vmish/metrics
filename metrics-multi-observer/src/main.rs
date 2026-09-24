@@ -54,7 +54,7 @@ fn run(mut terminal: Terminal<CrosstermBackend<Stdout>>) -> Result<(), Box<dyn E
             let chunks = Layout::default()
                 .direction(Direction::Vertical)
                 .margin(1)
-                .constraints([Constraint::Length(3), Constraint::Percentage(90)].as_ref())
+                .constraints([Constraint::Length(3), Constraint::Percentage(95)].as_ref())
                 .split(f.area());
 
             let current_dt = Utc::now().format(" (%Y/%m/%d %H:%M:%S UTC)").to_string();
@@ -148,8 +148,9 @@ fn run(mut terminal: Terminal<CrosstermBackend<Stdout>>) -> Result<(), Box<dyn E
                             let p99 =
                                 value.quantile(0.99).expect("sketch shouldn't exist if no values");
 
+                            // A fixed indent has been added so that the values don't fluctuate.
                             format!(
-                                "min: {:>7}  p50: {:>7}  p95: {:>7}  p99: {:>7}  max: {:>7}",
+                                "min: {:>8}  p50: {:>8}  p95: {:>8}  p99: {:>8}  max: {:>8}",
                                 f64_to_displayable(min, unit),
                                 f64_to_displayable(p50, unit),
                                 f64_to_displayable(p95, unit),

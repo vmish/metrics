@@ -1,8 +1,8 @@
 [package]
 name = "metrics-multi-observer"
 version = "0.1.0"
-edition = "2018"
-rust-version = "1.74.0"
+edition = "2024"
+rust-version = "1.85.0"
 
 description = "Text-based UI for metrics-exporter-tcp."
 license = { workspace = true }
