@@ -1,6 +1,6 @@
 [package]
 name = "metrics-tracing-context"
-version = "0.18.1"
+version = "0.19.0"
 edition = "2018"
 rust-version = { workspace = true }
 
@@ -8,7 +8,6 @@ description = "A crate to use tracing context as metrics labels."
 license = { workspace = true }
 authors = ["MOZGIII <mike-n@narod.ru>"]
 repository = { workspace = true }
-homepage = { workspace = true }
 documentation = "https://docs.rs/metrics-tracing-context"
 readme = "README.md"
 
@@ -30,8 +29,8 @@ harness = false
 indexmap = { workspace = true }
 itoa = { workspace = true }
 lockfree-object-pool = { workspace = true }
-metrics = { version = "^0.24", path = "../metrics" }
-metrics-util = { version = "^0.20", path = "../metrics-util" }
+metrics = { version = "^0.25", path = "../metrics" }
+metrics-util = { version = "^0.21", path = "../metrics-util" }
 once_cell = { workspace = true }
 tracing = { workspace = true }
 tracing-core = { workspace = true }

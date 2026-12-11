@@ -1,6 +1,6 @@
 [package]
 name = "metrics-exporter-dogstatsd"
-version = "0.9.8"
+version = "0.10.0"
 edition = { workspace = true}
 rust-version = { workspace = true }
 
@@ -8,7 +8,6 @@ description = "A metrics-compatible exporter for sending metrics to the Datadog 
 license = { workspace = true }
 authors = ["Toby Lawrence <toby@nuclearfurnace.com>"]
 repository = { workspace = true }
-homepage = { workspace = true }
 documentation = "https://docs.rs/metrics-exporter-dogstatsd"
 readme = "README.md"
 
@@ -16,11 +15,10 @@ categories = ["development-tools::debugging"]
 keywords = ["metrics", "telemetry", "dogstatsd", "Datadog"]
 
 [dependencies]
-bytes = { version = "1", default-features = false }
 ryu = { version = "1", default-features = false }
 itoa = { version = "1", default-features = false }
-metrics = { version = "^0.24.6", path = "../metrics" }
-metrics-util = { version = "^0.20", path = "../metrics-util" }
+metrics = { version = "^0.25.1", path = "../metrics" }
+metrics-util = { version = "^0.21", path = "../metrics-util" }
 thiserror = { workspace = true }
 tracing = { workspace = true }
 

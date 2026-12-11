@@ -1,6 +1,6 @@
 [package]
 name = "metrics"
-version = "0.24.6"
+version = "0.25.1"
 edition = "2018"
 rust-version = { workspace = true }
 
@@ -8,7 +8,6 @@ description = "A lightweight metrics facade."
 license = { workspace = true }
 authors = ["Toby Lawrence <toby@nuclearfurnace.com>"]
 repository = { workspace = true }
-homepage = { workspace = true }
 documentation = "https://docs.rs/metrics"
 readme = "README.md"
 
@@ -20,6 +19,10 @@ bench = false
 
 [[bench]]
 name = "macros"
+harness = false
+
+[[bench]]
+name = "descriptions"
 harness = false
 
 [dependencies]

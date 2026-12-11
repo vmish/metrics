@@ -10,7 +10,7 @@
 ![contributors-badge][]
 
 [conduct-badge]: https://img.shields.io/badge/%E2%9D%A4-code%20of%20conduct-blue.svg
-[conduct]: https://github.com/metrics-rs/metrics/blob/master/CODE_OF_CONDUCT.md
+[conduct]: https://github.com/metrics-rs/metrics/blob/main/CODE_OF_CONDUCT.md
 [license-badge]: https://img.shields.io/badge/license-MIT-blue
 [docs-badge]: https://docs.rs/metrics/badge.svg
 [docs]: https://docs.rs/metrics
@@ -66,6 +66,7 @@ As well, there are also some community-maintained exporters and other integratio
 * [`actix-web-metrics`][actix-web-metrics]: `metrics` integration for actix-web.
 * [`metrics-rs-dashboard-actix`][metrics-rs-dashboard-actix]: Alternative dashboard for visualizing metrics from `metrics`
 * [`reqwest-metrics`][reqwest-metrics]: `metrics` integration for `reqwest`.
+* [`metrics-opentelemetry`][metrics-opentelemetry]: Opentelemetry SDK integration for `metrics`.
 
 Additionally, here are some learning resource(s) to help you get started:
 
@@ -73,7 +74,7 @@ Additionally, here are some learning resource(s) to help you get started:
 
 ## MSRV and MSRV policy
 
-Minimum supported Rust version (MSRV) is currently **1.71.1**, enforced by CI.
+Minimum supported Rust version (MSRV) is currently **1.74.0**, enforced by CI.
 
 `metrics` will always support _at least_ the latest four versions of stable Rust, based on minor
 version releases, and excluding patch versions. Overall, we strive to support older versions where
@@ -106,3 +107,4 @@ We'd love to chat about any of the above, or anything else related to metrics. D
 [actix-web-metrics]: https://docs.rs/actix-web-metrics
 [metrics-rs-dashboard-actix]: https://github.com/singerxt/metrics-rs-dashboard-actix
 [reqwest-metrics]: https://docs.rs/reqwest-metrics
+[metrics-opentelemetry]: https://crates.io/crates/metrics-opentelemetry

@@ -10,8 +10,8 @@ publish = false
 getopts = { workspace = true }
 hdrhistogram = { workspace = true }
 log = { workspace = true }
-metrics = { version = "^0.24", path = "../metrics" }
-metrics-util = { version = "^0.20", path = "../metrics-util" }
+metrics = { version = "^0.25", path = "../metrics" }
+metrics-util = { version = "^0.21", path = "../metrics-util" }
 portable-atomic = { workspace = true, features = ["fallback"] }
 pretty_env_logger = { workspace = true }
 quanta = { workspace = true }

@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased] - ReleaseDate
 
+## [0.5.2] - 2026-11-30
+
+### Changed
+
+- Update `metrics` to `0.25` and `metrics-util` to `0.21`.
+- Bump MSRV to 1.85. ([#732](https://github.com/metrics-rs/metrics/pull/732))
+- Replaced `chrono` with `jiff` for rendering the current time. ([#732](https://github.com/metrics-rs/metrics/pull/732))
+- Compile `proto/event.proto` with `protox`, so building no longer needs `protoc`. ([#728](https://github.com/metrics-rs/metrics/pull/728))
+
 ## [0.5.1] - 2026-04-28
 
 ### Fixed
